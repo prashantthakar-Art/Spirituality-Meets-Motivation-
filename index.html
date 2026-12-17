@@ -212,6 +212,19 @@ footer.site p{margin:2px 0 0;font-size:14px}
   <article class="sheet" id="sh"></article>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+  var q=[];
+  function flush(){
+    if(!(window.goatcounter&&window.goatcounter.count))return;
+    while(q.length)window.goatcounter.count(q.shift());
+  }
+  window.awHit=function(path,title){q.push({path:path,title:title,event:true});flush()};
+  window.awFlush=flush;
+  addEventListener('appinstalled',function(){window.awHit('installed','App installed')});
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)window.awHit('app-open','Opened from installed app');
+})();
+</script>
 <div class="sig"><span aria-hidden="true">🪔</span>Prashant Thakar</div>
 
 <script>
@@ -351,6 +364,7 @@ function openStory(i,keepFocus){
   if(!S[i])return;
   if(st.open<0)lastFocus=document.activeElement;
   st.open=i;
+  hit('read',i);
   $('#sh').innerHTML=sheet(i);
   ov.style.setProperty('--fs',fs);$('#sh').style.setProperty('--fs',fs);
   ov.hidden=false;ov.scrollTop=0;$('#rp').style.width='0';
@@ -368,6 +382,10 @@ function closeStory(){
 $('#xBtn').addEventListener('click',closeStory);
 ov.addEventListener('click',function(e){if(e.target===ov)closeStory()});
 
+function hit(kind,i){
+  var name=(DATA_EN.S[i]||S[i]).c;
+  window.awHit(kind+'/'+i,(kind==='read'?'Read: ':'Like: ')+name);
+}
 function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},2300)}
 function share(i){
   var d=S[i],url=location.href.split('#')[0]+'#s'+NUM[i],text='“'+d.q+'”\n— '+d.c;
@@ -391,7 +409,7 @@ $('#sh').addEventListener('click',function(e){
     fs=Math.min(1.5,Math.max(.9,+(fs+(act==='fs+'?.1:-.1)).toFixed(2)));save('aw-fs',fs);
     $('#sh').style.setProperty('--fs',fs);
   }else if(act==='fav'){
-    if(favs.has(st.open))favs.delete(st.open);else favs.add(st.open);
+    if(favs.has(st.open))favs.delete(st.open);else{favs.add(st.open);hit('like',st.open);}
     save('aw-fav',Array.from(favs));
     var f=favs.has(st.open);a.setAttribute('aria-pressed',f);a.textContent=f?T('♥ પસંદ કરેલ','♥ Saved'):T('♡ પસંદ','♡ Save');
     toast(f?T('પસંદગીમાં ઉમેર્યું ♥','Added to favourites ♥'):T('પસંદગીમાંથી કાઢ્યું','Removed from favourites'));
@@ -469,5 +487,7 @@ themeIcon();drawChips();render();fromHash();
 <script>
 document.getElementById('cBtn').addEventListener('click',function(){document.getElementById('cDlg').showModal()});
 </script>
+<script data-goatcounter="https://prashant-wisdom.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js" onload="window.awFlush()"></script>
 </body>
 </html>
