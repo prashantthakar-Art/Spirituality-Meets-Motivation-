@@ -9,6 +9,11 @@
 <meta property="og:description" content="Spirituality Meets Motivation: પ્રાચીન કથાઓમાંથી આજના જીવન માટે પ્રેરણા.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#4a0e1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wisdom">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%94%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -172,6 +177,7 @@ footer.site p{margin:2px 0 0;font-size:14px}
 <div class="tb"><div class="tb-in">
   <label class="search"><span class="sr">વાર્તા શોધો</span><input id="q" type="search" placeholder="વાર્તા, શીખ કે સૂત્ર શોધો" autocomplete="off"></label>
   <button class="ib" id="favBtn" type="button" aria-pressed="false">♥ <span>મારી પસંદ</span></button>
+  <button class="ib" id="insBtn" type="button">⬇ ઇન્સ્ટોલ</button>
   <button class="ib" id="themeBtn" type="button" aria-label="લાઇટ / ડાર્ક થીમ બદલો">🌙</button>
   <div class="chips" id="chips" role="group" aria-label="વિષય પ્રમાણે ફિલ્ટર"></div>
 </div></div>
@@ -401,6 +407,23 @@ function fromHash(){
 window.addEventListener('hashchange',function(){if(/^#s\d+$/.test(location.hash))fromHash()});
 
 themeIcon();drawChips();render();fromHash();
+})();
+</script>
+<script>
+(function(){
+  var btn=document.getElementById('insBtn'),ask=null;
+  var ua=navigator.userAgent;
+  var ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)btn.hidden=true;
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;btn.hidden=false});
+  addEventListener('appinstalled',function(){ask=null;btn.hidden=true});
+  btn.addEventListener('click',function(){
+    if(ask){ask.prompt();ask=null;return}
+    alert(ios
+      ?'iPhone / iPad: Safari માં Share (⬆) બટન દબાવો → "Add to Home Screen" → Add.'
+      :'બ્રાઉઝરનું મેનુ (⋮) ખોલો → "Install app" અથવા "Add to Home screen" પસંદ કરો. કમ્પ્યુટરમાં Chrome કે Edge વાપરો.');
+  });
+  if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 })();
 </script>
 </body>

@@ -12,9 +12,15 @@
 - ♥ મારી પસંદ (બ્રાઉઝરમાં સેવ થાય છે), શેર / લિંક કૉપી, દરેક વાર્તાની પોતાની લિંક (`#s12`, ક્રમાંક કાર્ડ પર દેખાય છે તે જ)
 - લાઇટ / ડાર્ક થીમ, મોબાઇલ ફ્રેન્ડલી
 
+## App તરીકે ઇન્સ્ટોલ કરો
+- Android / Windows / Mac (Chrome, Edge): "⬇ ઇન્સ્ટોલ" બટન દબાવો.
+- iPhone / iPad (Safari): Share → Add to Home Screen.
+
+`index.html`, `manifest.webmanifest`, `sw.js` અને ચાર icon ફાઇલ બધી repository ના root માં રાખવી.
+
 ## GitHub Pages પર ચલાવવાની રીત
 1. GitHub પર નવી repository બનાવો (દા.ત. `ancient-wisdom`).
-2. આ બંને ફાઇલ `index.html` અને `README.md` upload કરો.
+2. બધી ફાઇલ upload કરો.
 3. **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save**.
 4. 1-2 મિનિટ પછી લિંક: `https://<તમારું-username>.github.io/ancient-wisdom/`
 
