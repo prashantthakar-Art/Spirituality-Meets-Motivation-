@@ -425,6 +425,24 @@ function fmt(h){
 }
 var SEC=[['📜',T('કથા','Story'),'p',T('કથા','Story')],['🎯','Motivational Topic','m','Topic'],['💡','Life Lesson','l','Lesson'],['🛠️','Practical Example','x','Practical']];
 
+var talking=false;
+function hush(){talking=false;if(window.speechSynthesis)speechSynthesis.cancel()}
+function listen(i,btn){
+  if(!window.speechSynthesis){toast(T('આ ફોનમાં સાંભળવાની સુવિધા નથી','Listening is not supported here'));return}
+  var label=T('🔊 સાંભળો','🔊 Listen');
+  if(talking){hush();btn.textContent=label;return}
+  var d=S[i],box=document.createElement('div');
+  box.innerHTML=[d.c,d.p,d.m,d.l,d.x,d.q].join('. <br>').replace(/<br\s*\/?>/gi,' . ');
+  var parts=box.textContent.replace(/\p{Extended_Pictographic}|\uFE0F|•/gu,'').match(/[^.!?।]+[.!?।]*/g)||[];
+  parts=parts.filter(function(p){return /[\p{L}\p{N}]/u.test(p)});
+  speechSynthesis.cancel();talking=true;btn.textContent=T('⏹ બંધ કરો','⏹ Stop');
+  parts.forEach(function(p,n){
+    var u=new SpeechSynthesisUtterance(p);
+    u.lang=EN?'en-IN':'gu-IN';u.rate=0.9;
+    if(n===parts.length-1)u.onend=function(){talking=false;btn.textContent=label};
+    speechSynthesis.speak(u);
+  });
+}
 function sheet(i){
   var d=S[i],c=C[catOf[i]],pos=ORDER.indexOf(i),pv=ORDER[pos-1],nx=ORDER[pos+1];
   var scene=(d.s||'').match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu)||[];
@@ -439,7 +457,9 @@ function sheet(i){
     +'<h2 id="rt">'+NUM[i]+'. '+esc(d.c)+'</h2><p class="rtopic">'+esc(d.t)+'</p><span class="rcat">'+c.e+' '+esc(c.n)+'</span></div>'
     +'<div class="tools"><button class="tl" type="button" data-a="fs-" aria-label="'+T('અક્ષર નાના કરો','Smaller text')+'">A−</button><button class="tl" type="button" data-a="fs+" aria-label="'+T('અક્ષર મોટા કરો','Larger text')+'">A+</button>'
     +'<button class="tl" type="button" data-a="fav" aria-pressed="'+fav+'">'+(fav?T('♥ પસંદ કરેલ','♥ Saved'):T('♡ પસંદ','♡ Save'))+'</button>'
+    +'<button class="tl" type="button" onclick="listen('+i+',this)">'+T('🔊 સાંભળો','🔊 Listen')+'</button>'
     +'<button class="tl" type="button" data-a="share">↗ '+T('શેર','Share')+'</button><button class="tl" type="button" data-a="lang">'+T('English','ગુજરાતી')+'</button></div>'
+    +'<audio controls preload="metadata" hidden style="display:block;width:92%;margin:10px auto" onloadedmetadata="this.hidden=false" src="audio/'+(EN?'en':'gu')+'/'+(i+1)+'.mp3"></audio>'
     +'<nav class="tabs" aria-label="'+T('વિભાગો','Sections')+'">'+tabs+'</nav>'
     +'<div class="rb">'+secs
     +'<figure class="quote" id="sec-q"><blockquote>'+esc(d.q)+'</blockquote><figcaption>'+esc(d.c)+'</figcaption><button class="tl" type="button" data-a="share">↗ '+T('આ સૂત્ર શેર કરો','Share this quote')+'</button></figure></div>'
@@ -452,7 +472,7 @@ var lastFocus=null,ov=$('#ov');
 function openStory(i,keepFocus){
   if(!S[i])return;
   if(st.open<0)lastFocus=document.activeElement;
-  st.open=i;
+  hush();st.open=i;
   hit('read',i);
   $('#sh').innerHTML=sheet(i);
   ov.style.setProperty('--fs',fs);$('#sh').style.setProperty('--fs',fs);
@@ -463,7 +483,7 @@ function openStory(i,keepFocus){
 }
 function closeStory(){
   if(st.open<0)return;
-  ov.hidden=true;st.open=-1;document.body.classList.remove('lock');$('#page').removeAttribute('inert');
+  var au=$('#sh audio');if(au)au.pause();hush();ov.hidden=true;st.open=-1;document.body.classList.remove('lock');$('#page').removeAttribute('inert');
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   if(lastFocus&&lastFocus.focus)lastFocus.focus();
   render();
