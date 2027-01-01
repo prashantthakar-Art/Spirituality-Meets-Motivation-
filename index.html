@@ -435,10 +435,12 @@ function listen(i,btn){
   box.innerHTML=[d.c,d.p,d.m,d.l,d.x,d.q].join('. <br>').replace(/<br\s*\/?>/gi,' . ');
   var parts=box.textContent.replace(/\p{Extended_Pictographic}|\uFE0F|•/gu,'').match(/[^.!?।]+[.!?।]*/g)||[];
   parts=parts.filter(function(p){return /[\p{L}\p{N}]/u.test(p)});
+  var vs=speechSynthesis.getVoices(),gv=vs.filter(function(v){return /^gu/i.test(v.lang)})[0];
+  if(!EN&&vs.length&&!gv){toast('આ બ્રાઉઝરમાં ગુજરાતી અવાજ નથી. Microsoft Edge માં ખોલો.');return}
   speechSynthesis.cancel();talking=true;btn.textContent=T('⏹ બંધ કરો','⏹ Stop');
   parts.forEach(function(p,n){
     var u=new SpeechSynthesisUtterance(p);
-    u.lang=EN?'en-IN':'gu-IN';u.rate=0.9;
+    u.lang=EN?'en-IN':'gu-IN';if(!EN&&gv)u.voice=gv;u.rate=0.9;
     if(n===parts.length-1)u.onend=function(){talking=false;btn.textContent=label};
     speechSynthesis.speak(u);
   });
@@ -460,7 +462,7 @@ function sheet(i){
     +'<button class="tl" type="button" data-a="fav" aria-pressed="'+fav+'">'+(fav?T('♥ પસંદ કરેલ','♥ Saved'):T('♡ પસંદ','♡ Save'))+'</button>'
     +'<button class="tl" type="button" onclick="listen('+i+',this)">'+T('🔊 સાંભળો','🔊 Listen')+'</button>'
     +'<button class="tl" type="button" data-a="share">↗ '+T('શેર','Share')+'</button><button class="tl" type="button" data-a="lang">'+T('English','ગુજરાતી')+'</button></div>'
-    +'<audio controls preload="metadata" hidden style="display:block;width:92%;margin:10px auto" onloadedmetadata="this.hidden=false" src="audio/'+(EN?'en':'gu')+'/'+(i+1)+'.mp3"></audio>'
+    +'<audio controls preload="metadata" style="display:none;width:92%;margin:10px auto" onloadedmetadata="this.style.display=\'block\'" src="audio/'+(EN?'en':'gu')+'/'+(i+1)+'.mp3"></audio>'
     +'<nav class="tabs" aria-label="'+T('વિભાગો','Sections')+'">'+tabs+'</nav>'
     +'<div class="rb">'+secs
     +'<figure class="quote" id="sec-q"><blockquote>'+esc(d.q)+'</blockquote><figcaption>'+esc(d.c)+'</figcaption><button class="tl" type="button" data-a="share">↗ '+T('આ સૂત્ર શેર કરો','Share this quote')+'</button></figure></div>'
