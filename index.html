@@ -443,6 +443,7 @@ function listen(i,btn){
     speechSynthesis.speak(u);
   });
 }
+window.listen=listen;
 function sheet(i){
   var d=S[i],c=C[catOf[i]],pos=ORDER.indexOf(i),pv=ORDER[pos-1],nx=ORDER[pos+1];
   var scene=(d.s||'').match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu)||[];
